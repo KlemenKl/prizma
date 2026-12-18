@@ -1,0 +1,37 @@
+name: Samodejni povzetki člankov
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # Vsak dan ob 6:00 UTC (7:00 CET)
+  workflow_dispatch:     # Omogoča tudi ročni zagon z enim klikom
+
+permissions:
+  contents: write        # Dovoli akciji, da shrani nove .md datoteke
+
+jobs:
+  povzemi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Prenesi kodo
+        uses: actions/checkout@v4
+
+      - name: Nastavi Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Namesti knjižnice
+        run: pip install -r requirements.txt
+
+      - name: Zaženi skripto
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python povzemi_clanek.py
+
+      - name: Shrani nove Markdown datoteke v repozitorij
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add content/clanki/*.md
+          git diff --staged --quiet || git commit -m "Dodan nov osnutek povzetka"
+          git push
