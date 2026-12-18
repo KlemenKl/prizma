@@ -14,7 +14,6 @@
       --blue: #0284c7;
       --teal: #0d9488;
       --amber: #d97706;
-      --amber-bg: #fffbeb;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -131,45 +130,60 @@
       margin-bottom: 0.85rem;
     }
 
-    .tldr {
+    /* Razširljivi TL;DR (<details> / <summary>) */
+    details.article-toggle {
+      margin-top: 0.25rem;
+    }
+
+    details.article-toggle summary {
+      list-style: none;
+      cursor: pointer;
       background: #f1f5f9;
       border-left: 3px solid var(--blue);
-      padding: 0.85rem 1rem;
+      padding: 0.9rem 1rem;
       border-radius: 0 6px 6px 0;
-      font-size: 0.95rem;
-      margin-bottom: 1.1rem;
+      font-size: 0.96rem;
+      transition: background 0.15s ease;
     }
 
-    .section-title {
+    details.article-toggle summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.article-toggle summary:hover {
+      background: #e2e8f0;
+    }
+
+    .toggle-hint {
+      display: block;
+      margin-top: 0.45rem;
       font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    details.article-toggle[open] .toggle-hint {
       color: var(--muted);
-      margin: 1.1rem 0 0.35rem;
-      font-weight: 700;
     }
 
-    .limitations {
-      background: var(--amber-bg);
-      border-left: 3px solid var(--amber);
-      padding: 0.75rem 1rem;
-      border-radius: 0 6px 6px 0;
-      font-size: 0.92rem;
+    details.article-toggle[open] .hint-closed { display: none; }
+    details.article-toggle:not([open]) .hint-open { display: none; }
+
+    .article-details {
+      margin-top: 1.15rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.96rem;
+      color: var(--text);
     }
 
-    .limitations ul {
-      padding-left: 1.1rem;
-    }
-
-    .not-final {
-      font-size: 0.92rem;
-      color: var(--muted);
-      font-style: italic;
+    .article-details p {
+      margin-bottom: 0.9rem;
     }
 
     .source-link {
       display: inline-block;
-      margin-top: 1.1rem;
+      margin-top: 0.25rem;
       font-size: 0.85rem;
       color: var(--blue);
       text-decoration: none;
@@ -216,8 +230,7 @@
 
   <main class="container">
     <p class="intro">
-      Pregled najnovejših znanstvenih študij v slovenščini. Vsak povzetek jasno loči med
-      <strong>glavno ugotovitvijo</strong>, <strong>tipom študije</strong> in njenimi <strong>omejitvami</strong>.
+      Pregled najnovejših znanstvenih študij v slovenščini. Kliknite na <strong>TL;DR</strong>, da se odpre celoten povzetek skupaj z omejitvami in kontekstom študije.
     </p>
 
     <div class="filters" id="filters">
@@ -279,14 +292,14 @@
       }
 
       vsebnik.innerHTML = filtrirani.map(c => {
-        const omejitveHtml = (c.glavne_omejitve || [])
-          .map(o => `<li>${escapeHtml(o)}</li>`)
+        const odstavkiHtml = (c.podroben_povzetek || '')
+          .split(/\n+/)
+          .filter(Boolean)
+          .map(p => `<p>${escapeHtml(p)}</p>`)
           .join('');
+
         const doiLink = c.doi
           ? `<a class="source-link" href="https://doi.org/${encodeURIComponent(c.doi)}" target="_blank" rel="noopener">Izvirni članek (DOI: ${escapeHtml(c.doi)}) →</a>`
-          : '';
-        const zakajHtml = c.zakaj_ni_se_koncno
-          ? `<div class="section-title">Zakaj to še ni končna resnica?</div><p class="not-final">${escapeHtml(c.zakaj_ni_se_koncno)}</p>`
           : '';
 
         return `
@@ -297,13 +310,19 @@
               <span class="date">${escapeHtml(c.datum)}</span>
             </div>
             <h2>${escapeHtml(c.naslov_slo)}</h2>
-            <div class="tldr"><strong>TL;DR:</strong> ${escapeHtml(c.tldr_javnost)}</div>
-            <div class="section-title">Kaj so raziskovali in ugotovili?</div>
-            <p>${escapeHtml(c.strokovni_povzetek)}</p>
-            <div class="section-title">Glavne omejitve</div>
-            <div class="limitations"><ul>${omejitveHtml}</ul></div>
-            ${zakajHtml}
-            ${doiLink}
+            <details class="article-toggle">
+              <summary>
+                <strong>TL;DR:</strong> ${escapeHtml(c.tldr_javnost)}
+                <span class="toggle-hint">
+                  <span class="hint-closed">Preberi celoten povzetek in omejitve ↓</span>
+                  <span class="hint-open">Skrij podrobnosti ↑</span>
+                </span>
+              </summary>
+              <div class="article-details">
+                ${odstavkiHtml}
+                ${doiLink}
+              </div>
+            </details>
           </article>
         `;
       }).join('');

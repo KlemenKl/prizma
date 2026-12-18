@@ -5,12 +5,7 @@
     "kategorija": "Biologija in biokemija",
     "tip_studije": "Živalski model (miši, n = 24)",
     "tldr_javnost": "Raziskovalci so v krvi miši zaznali povišano raven specifičnega proteina še preden so se pojavile merljive težave s spominom. To nakazuje na možnost zgodnejšega odkrivanja nevrodegenerativnih procesov, vendar rezultatov še ni mogoče prenesti na ljudi.",
-    "strokovni_povzetek": "V študiji so spremljali plazemske ravni izbranega proteina pri 24 transgenih miših. Povišane ravni so bile statistično značilno povezane z zgodnjo izgubo sinaps, še preden so standardni vedenjski testi zaznali upad spomina. Avtorji poudarjajo, da gre za predhodne rezultate v laboratorijskem modelu.",
-    "glavne_omejitve": [
-      "Študija je bila izvedena izključno na majhnem vzorcu laboratorijskih miši (n = 24).",
-      "Povezava (korelacija) še ne dokazuje, da protein sam neposredno povzroča izgubo sinaps."
-    ],
-    "zakaj_ni_se_koncno": "Potrebne so dolgoročne študije na večjih vzorcih pri ljudeh, da se potrdi uporabnost označevalca v klinični praksi.",
+    "podroben_povzetek": "V študiji so raziskovalci spremljali plazemske ravni izbranega proteina pri 24 transgenih miših v različnih fazah staranja. Rezultati so pokazali, da so povišane ravni tega označevalca statistično značilno povezane z zgodnjo izgubo sinaps, še preden so standardni vedenjski testi zaznali upad spomina.\n\nKljub obetavnemu trendu pa je treba rezultate jemati z veliko previdnostjo. Raziskava je bila izvedena izključno na majhnem vzorcu laboratorijskih miši (n = 24), poleg tega pa opažena korelacija sama po sebi še ne dokazuje, da protein neposredno povzroča poškodbe živčnih povezav. Za kakršno koli klinično uporabnost ali potrditev, da enak mehanizem velja pri ljudeh, bodo potrebne dolgoročne študije na bistveno večjih človeških kohortah.",
     "kljucne_besede": [
       "biomarker",
       "nevrodegeneracija",
@@ -26,12 +21,7 @@
     "kategorija": "Tehnologija in AI",
     "tip_studije": "Računalniška evalvacija",
     "tldr_javnost": "Vzorčna analiza kaže, da manjši specializirani modeli pri strukturiranem povzemanju dosegajo primerljivo natančnost kot večji splošni modeli, ob bistveno nižji porabi računskih virov.",
-    "strokovni_povzetek": "Raziskovalci so primerjali več odprtokodnih in zaprtih jezikovnih modelov na naboru naravoslovnih povzetkov. Pri uporabi strogih navodil in vnaprej določene JSON strukture so manjši modeli ohranili primerljivo raven dejstvene točnosti z manjšim številom nepotrebnih posploševanj.",
-    "glavne_omejitve": [
-      "Preizkus je bil omejen predvsem na angleške povzetke iz naravoslovnih ved.",
-      "Rezultati veljajo za strukturirano povzemanje in se ne prenašajo nujno na druge naloge."
-    ],
-    "zakaj_ni_se_koncno": "Potrebna je dodatna evalvacija na daljših polnih člankih in v manj zastopanih jezikih, kot je slovenščina.",
+    "podroben_povzetek": "Avtorji so primerjali delovanje več odprtokodnih in zaprtih velikih jezikovnih modelov na naboru naravoslovnih povzetkov. Pri uporabi strogih sistemskih navodil in vnaprej določene JSON strukture so manjši modeli ohranili primerljivo raven dejstvene točnosti ter ustvarili manj nepotrebnih posploševanj kot bistveno večji modeli.\n\nGlavna omejitev raziskave je, da je bil preizkus osredotočen predvsem na kratke angleške povzetke iz naravoslovnih ved. Takšni rezultati veljajo specifično za strukturirano povzemanje in se ne prenašajo samodejno na kompleksnejše naloge. Za dokončno oceno zanesljivosti bo potrebna dodatna evalvacija na daljših polnih člankih ter v manj zastopanih jezikih, kot je slovenščina.",
     "kljucne_besede": [
       "umetne nevronske mreže",
       "povzemanje",

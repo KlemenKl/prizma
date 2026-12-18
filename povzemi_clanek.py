@@ -11,7 +11,7 @@ from google.genai import types
 
 CLANKI_FILE = Path("clanki.json")
 
-# Nastavi svoje iskalne poizvedbe za PubMed (lahko dodaš ali spremeniš)
+# Nastavi svoje iskalne poizvedbe za PubMed
 PUBMED_POIZVEDBE = [
     "protein biomarker neurodegeneration[Title/Abstract]",
     "machine learning genomics clinical[Title/Abstract]",
@@ -24,9 +24,7 @@ class PovzetekClanka(BaseModel):
     kategorija: str = Field(description="Ena od: Medicina | Biologija in biokemija | Kemija | Fizika | Tehnologija in AI | Okolje | Psihologija | Drugo")
     tip_studije: str = Field(description="Tip študije in velikost vzorca, če je navedena.")
     tldr_javnost: str = Field(description="Kratek povzetek v 2 do 3 preprostih stavkih za širšo javnost.")
-    strokovni_povzetek: str = Field(description="Podrobnejši, parafraziran povzetek (4–6 stavkov) z metodami in rezultati.")
-    glavne_omejitve: list[str] = Field(description="1 do 3 ključne omejitve študije.")
-    zakaj_ni_se_koncno: str = Field(description="En kratek stavek, kaj je še potrebno za potrditev v praksi.")
+    podroben_povzetek: str = Field(description="Daljši, tekoč povzetek v dveh odstavkih (ločenih z \n\n). Prvi odstavek opiše ozadje, metode in glavne ugotovitve; drugi odstavek naravno vključi glavne omejitve študije in pojasni, zakaj rezultati še niso končni.")
     kljucne_besede: list[str] = Field(description="4 ključne besede v slovenščini.")
 
 SISTEMSKI_PROMPT = """
@@ -37,8 +35,8 @@ Preberi izvirni angleški povzetek in pripravi točen, razumljiv in nesenzaciona
 STROGA PRAVILA:
 1. Brez pretiravanja: Ne uporabljaj izrazov, kot so "revolucionarno", "prelomno", "končno zdravilo", "dokončno dokazano".
 2. Ohrani znanstveno negotovost: Dosledno ločuj med korelacijo in vzročnostjo ("suggests" -> "nakazuje", "associated with" -> "povezano z").
-3. Strogo se drži besedila: Ne dodajaj lastnih domnev. Če podatek (npr. velikost vzorca) ni naveden, zapiši "Ni navedeno v povzetku".
-4. Parafraziranje: Ne prevajaj dobesedno, ampak zapiši s svojimi besedami.
+3. Strogo se drži besedila: Ne dodajaj lastnih domnev. Če podatek (npr. velikost vzorca) ni naveden, to jasno omeni.
+4. Enoten povzetek: Polje `podroben_povzetek` napiši kot tekoče, berljivo besedilo v dveh odstavkih brez podnaslovov ali alinej. V prvem odstavku predstavi raziskavo, metode in glavne številčne rezultate; v drugem odstavku naravno vključi glavne omejitve študije in kaj bi bilo še potrebno za potrditev rezultatov v praksi.
 5. Slovenska terminologija: Uporabljaj uveljavljene slovenske izraze; če izraz ni uveljavljen, v oklepaju dodaj angleški original.
 """
 
@@ -113,7 +111,6 @@ def main():
                 continue
             print(f"Povzemam: {clanek['doi']} ...")
             novi_zapis = povzemi_s_gemini(client, clanek)
-            # Dodaj na začetek seznama (najnovejši članki bodo prvi)
             vsi_clanki.insert(0, novi_zapis)
             obstojece_doi.add(clanek["doi"])
             novi_stevec += 1
