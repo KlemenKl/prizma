@@ -79,7 +79,7 @@ def shrani_clanke(clanki: list[dict]):
 def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
     vhod = f"NASLOV: {clanek['naslov']}\nDOI: {clanek['doi']}\nPOVZETEK:\n{clanek['povzetek']}"
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=vhod,
         config=types.GenerateContentConfig(
             system_instruction=SISTEMSKI_PROMPT,
