@@ -76,24 +76,41 @@ def nalozi_clanke() -> list[dict]:
 def shrani_clanke(clanki: list[dict]):
     CLANKI_FILE.write_text(json.dumps(clanki, ensure_ascii=False, indent=2), encoding="utf-8")
 
+import time
+from google.genai import errors
+
+MODELI = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+
 def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
     vhod = f"NASLOV: {clanek['naslov']}\nDOI: {clanek['doi']}\nPOVZETEK:\n{clanek['povzetek']}"
-    response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
-        contents=vhod,
-        config=types.GenerateContentConfig(
-            system_instruction=SISTEMSKI_PROMPT,
-            response_mime_type="application/json",
-            response_schema=PovzetekClanka,
-            temperature=0.2,
-        ),
-    )
-    podatki = json.loads(response.text)
-    podatki["datum"] = datetime.now().strftime("%Y-%m-%d")
-    podatki["doi"] = clanek["doi"]
-    # Nastavi na False za ročni pregled pred objavo ali True za 100 % avtomatsko objavo
-    podatki["objavljeno"] = False
-    return podatki
+    zadnja_napaka = None
+
+    for model_name in MODELI:
+        for poskus in range(3):
+            try:
+                response = client.models.generate_content(
+                    model=model_name,
+                    contents=vhod,
+                    config=types.GenerateContentConfig(
+                        system_instruction=SISTEMSKI_PROMPT,
+                        response_mime_type="application/json",
+                        response_schema=PovzetekClanka,
+                        temperature=0.2,
+                    ),
+                )
+                podatki = json.loads(response.text)
+                podatki["datum"] = datetime.now().strftime("%Y-%m-%d")
+                podatki["doi"] = clanek["doi"]
+                podatki["objavljeno"] = False
+                return podatki
+            except errors.APIError as e:
+                zadnja_napaka = e
+                if e.code in (429, 500, 503, 504):
+                    time.sleep(2 ** (poskus + 1))
+                    continue
+                raise
+
+    raise zadnja_napaka
 
 def main():
     api_key = os.environ.get("GEMINI_API_KEY")
@@ -110,7 +127,11 @@ def main():
             if clanek["doi"] in obstojece_doi:
                 continue
             print(f"Povzemam: {clanek['doi']} ...")
-            novi_zapis = povzemi_s_gemini(client, clanek)
+            try:
+                novi_zapis = povzemi_s_gemini(client, clanek)
+            except Exception as e:
+                print(f"Preskakujem {clanek['doi']} zaradi napake: {e}")
+                continue
             vsi_clanki.insert(0, novi_zapis)
             obstojece_doi.add(clanek["doi"])
             novi_stevec += 1
