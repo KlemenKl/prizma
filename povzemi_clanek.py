@@ -1,12 +1,24 @@
 import os
 import json
+import urllib.request
+import urllib.parse
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from pathlib import Path
 from pydantic import BaseModel, Field
 from google import genai
 from google.genai import types
 
-# 1. Definicija strukture odgovora (zagotovi veljaven JSON)
+CLANKI_FILE = Path("clanki.json")
+
+# Nastavi svoje iskalne poizvedbe za PubMed (lahko dodaš ali spremeniš)
+PUBMED_POIZVEDBE = [
+    "protein biomarker neurodegeneration[Title/Abstract]",
+    "machine learning genomics clinical[Title/Abstract]",
+]
+MAX_CLANKOV_NA_POIZVEDBO = 2
+
+# 1. Struktura odgovora za Gemini
 class PovzetekClanka(BaseModel):
     naslov_slo: str = Field(description="Informativen, natančen in nesenzacionalističen slovenski naslov (max 12 besed).")
     kategorija: str = Field(description="Ena od: Medicina | Biologija in biokemija | Kemija | Fizika | Tehnologija in AI | Okolje | Psihologija | Drugo")
@@ -17,10 +29,10 @@ class PovzetekClanka(BaseModel):
     zakaj_ni_se_koncno: str = Field(description="En kratek stavek, kaj je še potrebno za potrditev v praksi.")
     kljucne_besede: list[str] = Field(description="4 ključne besede v slovenščini.")
 
-# 2. Sistemski prompt (tvoja varovalka proti senzacionalizmu)
 SISTEMSKI_PROMPT = """
 VLOGA:
-Deluješ kot strog, objektiven in kritičen znanstveni komunikator ter urednik slovenskega poljudnoznanstvenega portala. Tvoja naloga je prebrati izvirni angleški povzetek in na njegovi podlagi pripraviti točen, razumljiv in nesenzacionalističen povzetek v brezhibni slovenščini.
+Deluješ kot strog, objektiven in kritičen znanstveni komunikator ter urednik slovenskega portala Prizma.
+Preberi izvirni angleški povzetek in pripravi točen, razumljiv in nesenzacionalističen povzetek v brezhibni slovenščini.
 
 STROGA PRAVILA:
 1. Brez pretiravanja: Ne uporabljaj izrazov, kot so "revolucionarno", "prelomno", "končno zdravilo", "dokončno dokazano".
@@ -30,84 +42,87 @@ STROGA PRAVILA:
 5. Slovenska terminologija: Uporabljaj uveljavljene slovenske izraze; če izraz ni uveljavljen, v oklepaju dodaj angleški original.
 """
 
-def povzemi_in_shrani(izvirni_naslov: str, izvirni_povzetek: str, doi: str, izhodna_mapa: str = "content/clanki"):
-    # Prebere API ključ iz okoljske spremenljivke GEMINI_API_KEY
+def pridobi_nove_pubmed_clanke(poizvedba: str, retmax: int = 2) -> list[dict]:
+    """Pridobi najnovejše članke s povzetkom in DOI prek brezplačnega PubMed API-ja."""
+    q = urllib.parse.quote(poizvedba)
+    search_url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term={q}&retmax={retmax}&sort=date&retmode=json"
+    with urllib.request.urlopen(search_url, timeout=20) as resp:
+        ids = json.loads(resp.read().decode("utf-8"))["esearchresult"].get("idlist", [])
+    if not ids:
+        return []
+
+    fetch_url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id={','.join(ids)}&retmode=xml"
+    with urllib.request.urlopen(fetch_url, timeout=20) as resp:
+        xml_data = resp.read()
+
+    root = ET.fromstring(xml_data)
+    rezultati = []
+    for article in root.findall(".//PubmedArticle"):
+        title_el = article.find(".//ArticleTitle")
+        abstract_els = article.findall(".//AbstractText")
+        doi_el = article.find(".//ArticleId[@IdType='doi']")
+
+        naslov = "".join(title_el.itertext()).strip() if title_el is not None else ""
+        povzetek = " ".join("".join(el.itertext()).strip() for el in abstract_els)
+        doi = doi_el.text.strip() if doi_el is not None and doi_el.text else ""
+
+        if naslov and povzetek and doi:
+            rezultati.append({"naslov": naslov, "povzetek": povzetek, "doi": doi})
+    return rezultati
+
+def nalozi_clanke() -> list[dict]:
+    if CLANKI_FILE.exists():
+        return json.loads(CLANKI_FILE.read_text(encoding="utf-8"))
+    return []
+
+def shrani_clanke(clanki: list[dict]):
+    CLANKI_FILE.write_text(json.dumps(clanki, ensure_ascii=False, indent=2), encoding="utf-8")
+
+def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
+    vhod = f"NASLOV: {clanek['naslov']}\nDOI: {clanek['doi']}\nPOVZETEK:\n{clanek['povzetek']}"
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=vhod,
+        config=types.GenerateContentConfig(
+            system_instruction=SISTEMSKI_PROMPT,
+            response_mime_type="application/json",
+            response_schema=PovzetekClanka,
+            temperature=0.2,
+        ),
+    )
+    podatki = json.loads(response.text)
+    podatki["datum"] = datetime.now().strftime("%Y-%m-%d")
+    podatki["doi"] = clanek["doi"]
+    # Nastavi na False za ročni pregled pred objavo ali True za 100 % avtomatsko objavo
+    podatki["objavljeno"] = False
+    return podatki
+
+def main():
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise ValueError("Manjka okoljska spremenljivka GEMINI_API_KEY!")
 
     client = genai.Client(api_key=api_key)
+    vsi_clanki = nalozi_clanke()
+    obstojece_doi = {c.get("doi") for c in vsi_clanki}
+    novi_stevec = 0
 
-    vhodno_besedilo = f"NASLOV: {izvirni_naslov}\nDOI: {doi}\nPOVZETEK:\n{izvirni_povzetek}"
+    for poizvedba in PUBMED_POIZVEDBE:
+        for clanek in pridobi_nove_pubmed_clanke(poizvedba, retmax=MAX_CLANKOV_NA_POIZVEDBO):
+            if clanek["doi"] in obstojece_doi:
+                continue
+            print(f"Povzemam: {clanek['doi']} ...")
+            novi_zapis = povzemi_s_gemini(client, clanek)
+            # Dodaj na začetek seznama (najnovejši članki bodo prvi)
+            vsi_clanki.insert(0, novi_zapis)
+            obstojece_doi.add(clanek["doi"])
+            novi_stevec += 1
 
-    # Klic brezplačnega modela Gemini Flash
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=vhodno_besedilo,
-        config=types.GenerateContentConfig(
-            system_instruction=SISTEMSKI_PROMPT,
-            response_mime_type="application/json",
-            response_schema=PovzetekClanka,
-            temperature=0.2,  # Nizka temperatura = bolj dejstven, manj "kreativen" izhod
-        ),
-    )
+    if novi_stevec > 0:
+        shrani_clanke(vsi_clanki)
+        print(f"Dodanih {novi_stevec} novih povzetkov v {CLANKI_FILE}.")
+    else:
+        print("Ni novih člankov.")
 
-    podatki = json.loads(response.text)
-
-    # Priprava Markdown datoteke s YAML frontmatter (primerno za Hugo, Astro, Jekyll)
-    datum = datetime.now().strftime("%Y-%m-%d")
-    slug = podatki["naslov_slo"].lower().replace(" ", "-").replace(":", "").replace(",", "").replace("č", "c").replace("š", "s").replace("ž", "z")[:50]
-    ime_datoteke = f"{datum}-{slug}.md"
-
-    omejitve_md = "\n".join([f"- {o}" for o in podatki["glavne_omejitve"]])
-    kljucne_besede_yaml = json.dumps(podatki["kljucne_besede"], ensure_ascii=False)
-
-    markdown_vsebina = f"""---
-title: "{podatki['naslov_slo']}"
-date: {datum}
-category: "{podatki['kategorija']}"
-study_type: "{podatki['tip_studije']}"
-doi: "{doi}"
-tags: {kljucne_besede_yaml}
-draft: true
----
-
-> **TL;DR (Na kratko):** {podatki['tldr_javnost']}
-
-### Tip študije in vzorec
-{podatki['tip_studije']}
-
-### Kaj so raziskovali in ugotovili?
-{podatki['strokovni_povzetek']}
-
-### Glavne omejitve
-{omejitve_md}
-
-### Zakaj to še ni končna resnica?
-{podatki['zakaj_ni_se_koncno']}
-
----
-**Vir:** [{izvirni_naslov}](https://doi.org/{doi}) (`DOI: {doi}`)
-"""
-
-    Path(izhodna_mapa).mkdir(parents=True, exist_ok=True)
-    pot = Path(izhodna_mapa) / ime_datoteke
-    pot.write_text(markdown_vsebina, encoding="utf-8")
-    print(f"Uspešno shranjeno v: {pot}")
-    return pot
-
-# Primer zagona
 if __name__ == "__main__":
-    test_naslov = "Novel protein biomarker associated with early cognitive decline in mice"
-    test_povzetek = (
-        "Early detection of neurodegenerative processes remains challenging. "
-        "Here we investigated plasma levels of protein X in a cohort of 24 transgenic mice. "
-        "Results suggest that elevated protein X levels are associated with early synaptic loss "
-        "(p < 0.05) prior to measurable memory deficits. However, further longitudinal studies in "
-        "human cohorts are required to confirm whether this biomarker translates to clinical practice."
-    )
-    povzemi_in_shrani(
-        izvirni_naslov=test_naslov,
-        izvirni_povzetek=test_povzetek,
-        doi="10.1000/primer.12345"
-    )
+    main()
