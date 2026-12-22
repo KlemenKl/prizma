@@ -28,10 +28,10 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python povzemi_clanek.py
 
-      - name: Shrani nove Markdown datoteke v repozitorij
+      - name: Shrani posodobljen clanki.json
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add content/clanki/*.md
-          git diff --staged --quiet || git commit -m "Dodan nov osnutek povzetka"
+          git add clanki.json
+          git diff --staged --quiet || git commit -m "Samodejno dodani novi povzetki"
           git push
