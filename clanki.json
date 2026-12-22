@@ -1,5 +1,53 @@
 [
   {
+    "naslov_slo": "Bibliometrična analiza svetovnih raziskovalnih trendov in regionalnih razlik v natančni medicini",
+    "kategorija": "Medicina",
+    "tip_studije": "Bibliometrična analiza 30.777 objav",
+    "tldr_javnost": "Analiza znanstvenih objav med letoma 1999 in 2022 kaže na hitro rast področja natančne medicine. Združene države Amerike in Združeno kraljestvo ostajajo vodilne pri raziskavah, medtem ko se je poudarek v zadnjem desetletju preusmeril k umetni inteligenci in strojnemu učenju.",
+    "podroben_povzetek": "Raziskava je s pomočjo bibliometrične analize pregledala objave s področja natančne medicine, zbrane v zbirki Web of Science Core Collection med letoma 1999 in 2022, ter identificirala skupno 30.777 publikacij. Avtorji so preučevali vzorce objav, mednarodna sodelovanja, vodilne institucije in ključne teme z uporabo programskega paketa Bibliometrix v okolju R. Rezultati kažejo, da so Združene države Amerike in Združeno kraljestvo glavni prispevki k literaturi, pri čemer imajo ključno vlogo institucije, kot sta Harvard University in University of California System, medtem ko evropske države izkazujejo močna mednarodna sodelovanja. Analiza ključnih besed je pokazala, da so bile v zgodnjih letih 2000 ospredju teme, kot sta izražanje genov in prilagojeni izidi, po letu 2015 pa je opazen preusmeritev k naprednim tehnologijam, kot so umetna inteligenca, strojno učenje in tekočinska biopsija. Različne države sicer izkazujejo specifične raziskovalne poudarke, na primer Kitajska na področju informatike in specifičnih vrst raka, Združene države pa na smernicah in obravnavi podatkov.\n\nKljub obsežnemu pregledu literature študija temelji izključno na bibliometričnih podatkih iz ene zbirke podatkov, kar pomeni, da analiza zajema le kvantitativne kazalnike objav in ne presoja neposredne kakovosti ali klinične uporabnosti posameznih raziskav. Avtorji opozarjajo, da so opazovani trendi povezani s širjenjem digitalnih tehnologij in regionalnimi politikami financiranja, za potrditev dejanskega vpliva teh tehnologij na klinično prakso pa bodo potrebne dodatne in usmerjene klinične študije ter večje mednarodno sodelovanje.",
+    "kljucne_besede": [
+      "natančna medicina",
+      "bibliometrična analiza",
+      "raziskovalni trendi",
+      "umetna inteligenca"
+    ],
+    "datum": "2026-12-22",
+    "doi": "10.2147/JMDH.S482543",
+    "objavljeno": false
+  },
+  {
+    "naslov_slo": "Placentarna biologija povezuje genetske, epigenetske in družbene dejavnike z neenakostmi v zdravju",
+    "kategorija": "Medicina",
+    "tip_studije": "Pregledni članek (review)",
+    "tldr_javnost": "Pregledni članek pojasnjuje, kako posteljica deluje kot osrednji posrednik, prek katerega družbeni in okoljski dejavniki vplivajo na zdravje mater in novorojenčkov ter prispevajo k zdravstvenim neenakostim. Avtorji opozarjajo na pomanjkanje podatkov o populacijah afriškega porekla in poudarjajo pomen vključujočih raziskav.",
+    "podroben_povzetek": "V tem preglednem članku avtorji preučujejo, kako biologija posteljice (placenta) združuje genetsko variacijo, epigenetsko regulacijo, očetovske prispevke, imunske procese in družbeni kontekst ter s temoblikuje izide nosečnosti. Poseben poudarek je namenjen raziskovanju zapletov, posredovanih s posteljico, kot so preeklampsija, prezgodnji porod in splav, ki nesorazmerno prizadevajo temnopolte ženske v Združenih državah Amerike. Avtorji sintetizirajo dokaze, ki kažejo, da disfunkcija posteljice, zlasti imunska disregulacija zaradi okužb, okoljskih in psihosocialnih dejavnikov stresorjev, pomembno prispeva k tem zapletom. Hkrati opozarjajo, da zanašanje na rasne kategorije v biomedicinskih raziskavah pogosto zabriše biološke zaključke, zato zagovarjajo uporabo pristopov, ki temeljijo na prednikih (ancestry-informed approaches) in samoopredeljeni etnični pripadnosti, ter izpostavljajo podzastopanost populacij z afriškimi predniki v genomskih raziskavah.\n\nKljub pregledanemu gradivu študija izpostavlja določene omejitve, predvsem to, da ostajajo podatkovni zbirke o nosečnosti in posteljici nepopolne ter razdrobljene, kar ovira posploševanje ugotovitev. Avtorji ugotavljajo, da bi lahko pristopi strojnega učenja izboljšali napovedovanje tveganj v nosečnosti, vendar le, če so zasnovani z mislijo na enakost in vključujejo večomsko analizo posteljice (placental multi-omics), genomiko, prilagojeno prednikom, klinične podatke ter širše družbene dejavnike. Za potrditev teh ugotovitev v klinični praksi bodo potrebne nadaljnje, bolj vključujoče in celostne raziskave, ki bodo presegle obstoječe vrzeli v zbranih bioloških in družbenih podatkih.",
+    "kljucne_besede": [
+      "posteljica",
+      "zdravstvene neenakosti",
+      "epigenetika",
+      "genomika"
+    ],
+    "datum": "2026-12-22",
+    "doi": "10.3389/frph.2026.1783837",
+    "objavljeno": false
+  },
+  {
+    "naslov_slo": "Raven fosforiliranega tau-181 v plazmi odraža spremembe v mikrostrukturi bele možganovine pri Alzheimerjevi bolezni",
+    "kategorija": "Medicina",
+    "tip_studije": "Prospektivna študija kohorte z vzorcem 41 bolnikov z Alzheimerjevo boleznijo, 119 bolnikov z blagimi kognitivnimi motnjami in 43 zdravih preiskovancev",
+    "tldr_javnost": "Raziskava je pokazala, da so ravni beljakovine tau v krvi povezane s spremembami v strukturi bele možganovine skozi različne stopnje Alzheimerjeve bolezni. To nakazuje, da bi lahko krvni označevalci v prihodnosti izboljšali diagnostične postopke. Vendar pa so potrebne dodatne dolgoročne študije za potrditev teh ugotovitev.",
+    "podroben_povzetek": "Alzheimerjeva bolezen je označena s kognitivnimi motnjami, ki ovirajo vsakodnevne aktivnosti. V pričujoči raziskavi so avtorji preučevali povezavo med plazemsko koncentracijo hiperfosforiliranega proteina tau na treoninu 181 (p-tau181) in mikrostrukturnimi spremembami bele možganovine pri napredovanju bolezni. Podatke so pridobili iz prospektivne kohorte starejših posameznikov v okviru pobude za nevroslikanje Alzheimerjeve bolezni (Alzheimer's Disease Neuroimaging Initiative - ADNI), pri čemer so v končno analizo vključili podskupino 41 bolnikov z Alzheimerjevo boleznijo, 119 bolnikov z blagimi kognitivnimi motnjami (mild cognitive impairments) in 43 zdravih preiskovancev, ki so imeli izhodiščne meritve p-tau181 v krvi in podatke slikanja z difuzijskim tenzorjem (Diffusion Tensor Imaging). Analiza je pokazala pozitivno korelacijo med ravnimi p-tau181 v plazmi ter povprečno difuzivnostjo (Mean Diffusivity), radialno difuzivnostjo (Radial Diffusivity) in osno difuzivnostjo (Axial Diffusivity) ter negativno korelacijo z deležem anizotropije (Fractional Anisotropy) v predelih bele možganovine vseh vključenih udeležencev, pomembne povezave pa so bile opažene tudi znotraj posameznih kliničnih skupin.\n\nKljub navedenim ugotovitvam ima študija določene omejitve, saj presreliški podatki kažejo le na povezanost in ne na vzročno posledično razmerje med krvnimi biološkimi označevalci in strukturno degeneracijo. Avtorji zaključujejo, da bi lahko p-tau181 podprl uporabo krvnih bioloških označevalcev za diagnosticiranje nevrodegeneracije bele možganovine, vendar so za dokazovanje učinkovitosti tega označevalca in napovedovanje njegove vloge pri strukturnih spremembah nujne nadaljnje longitudinalne klinične študije.",
+    "kljucne_besede": [
+      "Alzheimerjeva bolezen",
+      "protein tau",
+      "bela možganovina",
+      "biološki označevalci"
+    ],
+    "datum": "2026-12-22",
+    "doi": "10.1007/s11011-022-00908-7",
+    "objavljeno": false
+  },
+  {
     "datum": "2026-12-18",
     "naslov_slo": "Novi beljakovinski označevalec povezan z zgodnjimi spremembami v možganih miši",
     "kategorija": "Biologija in biokemija",
