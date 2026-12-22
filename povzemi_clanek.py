@@ -101,7 +101,7 @@ def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
                 podatki = json.loads(response.text)
                 podatki["datum"] = datetime.now().strftime("%Y-%m-%d")
                 podatki["doi"] = clanek["doi"]
-                podatki["objavljeno"] = False
+                podatki["objavljeno"] = True
                 return podatki
             except errors.APIError as e:
                 zadnja_napaka = e
