@@ -1,5 +1,9 @@
 import os
+import sys
 import json
+import time
+import http.client
+import urllib.error
 import urllib.request
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -7,14 +11,15 @@ from datetime import datetime
 from pathlib import Path
 from pydantic import BaseModel, Field
 from google import genai
-from google.genai import types
+from google.genai import errors, types
 
 CLANKI_FILE = Path("clanki.json")
 
 # Nastavi svoje iskalne poizvedbe za PubMed
 PUBMED_POIZVEDBE = [
-    "protein biomarker neurodegeneration[Title/Abstract]",
-    "machine learning genomics clinical[Title/Abstract]",
+    # Oznaka [Title/Abstract] ob več besedah išče točno frazo, zato pojme povežemo z AND.
+    "protein[Title/Abstract] AND biomarker[Title/Abstract] AND neurodegeneration[Title/Abstract]",
+    '"machine learning"[Title/Abstract] AND genomics[Title/Abstract] AND clinical[Title/Abstract]',
 ]
 MAX_CLANKOV_NA_POIZVEDBO = 2
 
@@ -40,25 +45,57 @@ STROGA PRAVILA:
 5. Slovenska terminologija: Uporabljaj uveljavljene slovenske izraze; če izraz ni uveljavljen, v oklepaju dodaj angleški original.
 """
 
+EUTILS = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils"
+NCBI_API_KEY = os.environ.get("NCBI_API_KEY")  # neobvezno; dvigne omejitev s 3 na 10 zahtev/s
+NCBI_RAZMIK = 0.12 if NCBI_API_KEY else 0.4   # sekunde med zahtevami
+NCBI_POSKUSI = 6
+
+def ncbi_zahteva(skripta: str, **parametri) -> bytes:
+    """Kliče NCBI E-utilities z omejevanjem hitrosti in ponovnimi poskusi (429, 5xx, omrežje)."""
+    parametri["tool"] = "prizma"
+    if NCBI_API_KEY:
+        parametri["api_key"] = NCBI_API_KEY
+    url = f"{EUTILS}/{skripta}?{urllib.parse.urlencode(parametri)}"
+
+    for poskus in range(NCBI_POSKUSI):
+        time.sleep(NCBI_RAZMIK)
+        cakaj = 2 ** (poskus + 1)  # 2, 4, 8, 16, 32 s
+        try:
+            with urllib.request.urlopen(url, timeout=20) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or poskus == NCBI_POSKUSI - 1:
+                raise
+            retry_after = e.headers.get("Retry-After", "")
+            if retry_after.isdigit():
+                cakaj = max(cakaj, int(retry_after))
+            napaka = f"HTTP {e.code}"
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, ConnectionError) as e:
+            if poskus == NCBI_POSKUSI - 1:
+                raise
+            napaka = str(e)
+        print(f"NCBI: {napaka}, ponovni poskus čez {cakaj} s ...")
+        time.sleep(cakaj)
+
 def pridobi_nove_pubmed_clanke(poizvedba: str, retmax: int = 2) -> list[dict]:
     """Pridobi najnovejše članke s povzetkom in DOI prek brezplačnega PubMed API-ja."""
-    q = urllib.parse.quote(poizvedba)
-    search_url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&term={q}&retmax={retmax}&sort=date&retmode=json"
-    with urllib.request.urlopen(search_url, timeout=20) as resp:
-        ids = json.loads(resp.read().decode("utf-8"))["esearchresult"].get("idlist", [])
+    odgovor = ncbi_zahteva("esearch.fcgi", db="pubmed", term=poizvedba, retmax=retmax,
+                           sort="pub_date", retmode="json")
+    ids = json.loads(odgovor)["esearchresult"].get("idlist", [])
     if not ids:
         return []
 
-    fetch_url = f"https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id={','.join(ids)}&retmode=xml"
-    with urllib.request.urlopen(fetch_url, timeout=20) as resp:
-        xml_data = resp.read()
+    xml_data = ncbi_zahteva("efetch.fcgi", db="pubmed", id=",".join(ids), retmode="xml")
 
     root = ET.fromstring(xml_data)
     rezultati = []
     for article in root.findall(".//PubmedArticle"):
-        title_el = article.find(".//ArticleTitle")
-        abstract_els = article.findall(".//AbstractText")
-        doi_el = article.find(".//ArticleId[@IdType='doi']")
+        title_el = article.find("./MedlineCitation/Article/ArticleTitle")
+        abstract_els = article.findall("./MedlineCitation/Article/Abstract/AbstractText")
+        # Samo DOI tega članka; ".//" bi lahko vrnil DOI iz seznama literature.
+        doi_el = article.find("./PubmedData/ArticleIdList/ArticleId[@IdType='doi']")
+        if doi_el is None:
+            doi_el = article.find("./MedlineCitation/Article/ELocationID[@EIdType='doi']")
 
         naslov = "".join(title_el.itertext()).strip() if title_el is not None else ""
         povzetek = " ".join("".join(el.itertext()).strip() for el in abstract_els)
@@ -76,10 +113,8 @@ def nalozi_clanke() -> list[dict]:
 def shrani_clanke(clanki: list[dict]):
     CLANKI_FILE.write_text(json.dumps(clanki, ensure_ascii=False, indent=2), encoding="utf-8")
 
-import time
-from google.genai import errors
-
-MODELI = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite"]
+# gemini-2.5-flash-lite je na voljo le obstoječim uporabnikom modelov 2.5
+MODELI = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]
 
 def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
     vhod = f"NASLOV: {clanek['naslov']}\nDOI: {clanek['doi']}\nPOVZETEK:\n{clanek['povzetek']}"
@@ -98,17 +133,22 @@ def povzemi_s_gemini(client: genai.Client, clanek: dict) -> dict:
                         temperature=0.2,
                     ),
                 )
-                podatki = json.loads(response.text)
+                # Preveri, da so prisotna vsa polja (prazen ali nepopoln odgovor sproži napako).
+                podatki = PovzetekClanka.model_validate_json(response.text or "").model_dump()
                 podatki["datum"] = datetime.now().strftime("%Y-%m-%d")
                 podatki["doi"] = clanek["doi"]
                 podatki["objavljeno"] = True
                 return podatki
             except errors.APIError as e:
                 zadnja_napaka = e
+                if e.code == 404:  # model ni na voljo -> poskusi naslednjega
+                    break
                 if e.code in (429, 500, 503, 504):
                     time.sleep(2 ** (poskus + 1))
                     continue
                 raise
+            except ValueError as e:  # neveljaven JSON ali manjkajoča polja
+                zadnja_napaka = e
 
     raise zadnja_napaka
 
@@ -121,9 +161,17 @@ def main():
     vsi_clanki = nalozi_clanke()
     obstojece_doi = {c.get("doi") for c in vsi_clanki}
     novi_stevec = 0
+    napake = 0
 
     for poizvedba in PUBMED_POIZVEDBE:
-        for clanek in pridobi_nove_pubmed_clanke(poizvedba, retmax=MAX_CLANKOV_NA_POIZVEDBO):
+        try:
+            clanki = pridobi_nove_pubmed_clanke(poizvedba, retmax=MAX_CLANKOV_NA_POIZVEDBO)
+        except Exception as e:
+            print(f"Poizvedba '{poizvedba}' ni uspela: {e}")
+            napake += 1
+            continue
+
+        for clanek in clanki:
             if clanek["doi"] in obstojece_doi:
                 continue
             print(f"Povzemam: {clanek['doi']} ...")
@@ -131,6 +179,7 @@ def main():
                 novi_zapis = povzemi_s_gemini(client, clanek)
             except Exception as e:
                 print(f"Preskakujem {clanek['doi']} zaradi napake: {e}")
+                napake += 1
                 continue
             vsi_clanki.insert(0, novi_zapis)
             obstojece_doi.add(clanek["doi"])
@@ -139,6 +188,8 @@ def main():
     if novi_stevec > 0:
         shrani_clanke(vsi_clanki)
         print(f"Dodanih {novi_stevec} novih povzetkov v {CLANKI_FILE}.")
+    elif napake:
+        sys.exit(f"Noben povzetek ni bil dodan, število napak: {napake}.")
     else:
         print("Ni novih člankov.")
 
