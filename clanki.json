@@ -1,5 +1,69 @@
 [
   {
+    "naslov_slo": "Sekvenciranje genoma in analiza tveganja genetskih bolezni s pomočjo umetne inteligence",
+    "kategorija": "Medicina",
+    "tip_studije": "Pregledni članek (velikost vzorca ni navedena)",
+    "tldr_javnost": "Uporaba umetne inteligence v genomiki odpira nove možnosti za ocenjevanje tveganja za genetske bolezni. Članek obravnava napredne računalniške metode, ki pomagajo pri analizi kompleksnih genomskih podatkov. Kljub napredku pa so za širšo klinično uporabo potrebne še nadaljnje preveritve in prilagoditve.",
+    "podroben_povzetek": "Pregledni članek obravnava stičišče umetne inteligence in genomike pri ocenjevanju tveganja za genetske bolezni. Avtorji opisujejo t. i. genomsko jezikovno paradigmo (genomic language paradigm), ki zaporedja DNK in RNK obravnava kot strukturirane kode, primerne za strojno učenje. Posebna pozornost je namenjena grafnim nevronskim mrežam za kartiranje molekularnih interakcij, metodam usmerjenim v pozornost za odkrivanje nekodirajočih elementov ter povezovanju več omikskih virov (multi-omics) z longitudinalnimi podatki. V besedilu so izpostavljeni tudi mehanizmi za zagotavljanje zasebnosti, kot je federativno učenje (federated learning), ki omogoča obdelavo občutljivih podatkov brez izmenjave surovih datotek, ter tehnologije ročunalništva za sprotno analizo.\n\nKljub obetavnemu razvoju študija ne prinaša končnih kliničnih dokazov o vzročnosti, temveč nakazuje smer prihodnjega razvoja napovedne medicine. Kot glavne omejitve in ovire za širšo uporabo so izpostavljeni prehod od opazovanja statističnih vzorcev k odkrivanju vzročnih mehanizmov ter praktični izzivi pri vključevanju teh orodij v uveljavljene zdravstvene sisteme. Za potrditev učinkovitosti in varnosti v vsakdanji klinični praksi bodo poleg ustreznih regulativnih odobritev potrebne še obsežne nadaljnje raziskave in validacije v resničnem okolju.",
+    "kljucne_besede": [
+      "umetna inteligenca",
+      "genomika",
+      "genetske bolezni",
+      "strojno učenje"
+    ],
+    "datum": "2026-12-31",
+    "doi": "10.1007/978-1-0716-5695-2_7",
+    "objavljeno": true
+  },
+  {
+    "naslov_slo": "Natančno obvladovanje tuberkuloze: vloga umetne inteligence, genomike in farmacevtov",
+    "kategorija": "Medicina",
+    "tip_studije": "Pregledni članek (narrative review), velikost vzorca ni navedena.",
+    "tldr_javnost": "Novi pristopi k obvladovanju tuberkuloze vključujejo umetno inteligenco, genomsko sekvenciranje in napredno spremljanje zdravil. Ti tehnološki in klinični napredki lahko izboljšajo zgodnje odkrivanje odpornih sevov ter optimizirajo zdravljenje. Vendar so za potrditev učinkovitosti v klinični praksi potrebne nadaljnje raziskave.",
+    "podroben_povzetek": "Tuberkuloza ostaja resen globalni zdravstveni izziv, zlasti zaradi porasta sevov, odpornih na več zdravil, kar zahteva razvoj natančnejše medicine. Ta pregledni članek povzema nedavne napredke na področju obvladovanja tuberkuloze s poudarkom na vključevanju umetne inteligence, celotnem genomskem sekvenciranju (whole-genome sequencing), mikrofluidnih diagnostičnih tehnologijah in optimizaciji terapije pod vodstvom farmacevtov. Pregled literature kaže, da sistemi za slikanje in molekularno diagnostiko s podporo umetne inteligence omogočajo zgodnje odkrivanje bolezni in hitro prepoznavanje odpornih sevov, medtem ko genomsko sekvenciranje skupaj z strojnim učenjem pomaga pri napovedovanju mutacij in izbiri zdravljenja. Hkrati klinični farmacevti s spremljanjem ravni zdravil v krvi, prilagajanjem shem zdravljenja in obvladovanjem neželenih učinkov pomembno prispevajo k optimizaciji oskrbe bolnikov.\n\nKljub obetavnim možnostim za izboljšanje izidov zdravljenja in zmanjšanje protiotpornosti pa obravnavani pregled temelji na obstoječi literaturi brez navedbe specifičnega vzorca ali izvedbe kliničnih preskušanj, kar pomeni, da gre za teoretični pregled možnosti. Avtorji opozarjajo, da so potrebne obsežne klinične raziskave v praksi, ki bi potrdile zanesljivost in stroškovno učinkovitost teh tehnologij v različnih okoljih, preden se jih lahko širše uvede v vsakodnevno klinično prakso.",
+    "kljucne_besede": [
+      "tuberkuloza",
+      "umetna inteligenca",
+      "genomika",
+      "terapevtsko motrenje zdravil"
+    ],
+    "datum": "2026-12-31",
+    "doi": "10.1016/j.ijtb.2026.09.003",
+    "objavljeno": true
+  },
+  {
+    "naslov_slo": "Kinolinska kislina kot imunometabolni mediator vnetja in nevrodegeneracije",
+    "kategorija": "Medicina",
+    "tip_studije": "Pregledni članek in analiza obstoječih raziskav (velikost vzorca ni navedena)",
+    "tldr_javnost": "Raziskave kažejo, da je kinolinska kislina pomemben presnovek, ki povezuje vnetne procese in okvare tkiv pri različnih boleznih. V osrednjem živčevju njeno čezmerno kopičenje povzroča nevronsko škodo, medtem ko ima pri kožnih boleznih in rakavih obolenjih specifične regulativne vloge. Razumevanje teh mehanizmov odpira možnosti za razvoj novih biomarkerjev in ciljanih zdravljenj.",
+    "podroben_povzetek": "Kinolinska kislina, ki nastaja kot produkt v presnovni poti triptofan-kynurenin, deluje kot ključna imunometabolna molekula, povezana z vnetjem in tkivno patologijo pri številnih boleznih. Spremenjena raven tega presnovka je povezana s kroničnimi vnetnimi stanji, nevrodegenerativnimi boleznimi, okužbami, rakom in motnjami delovanja imunskega sistema. V osrednjem živčevju patološko kopičenje kinolinske kisline vodi v prekomerno aktivacijo receptorjev NMDA, oksidativni stres, mitohondrijsko disfunkcijo in ekscitotoksičnost, kar prispeva k poškodbam nevronov in nevrovnetnim procesom. Znanstvene ugotovitve kažejo tudi, da kinolinska kislina, ki jo tvorijo mikroglijske celice, deluje kot biomarker in mediator depresivnega vedenja, pri čemer znižanje njenih ravni napoveduje terapevtski odziv na ketamin. Poleg tega kinolinska kislina in sorodni presnovki izkazujejo antiproliferativne učinke na celice melanoma s spodbujanjem apoptoze, terapevtske intervencije z mikrobiotnimi presnovki, kot je butirat, pa so v poskusnih modelih pokazale nevroprotektivne in protivnetne učinke.\n\nKljub navedenim spoznanjem pa obstajajo pomembne omejitve, saj obravnavane študije pogosto temeljijo na opazovalnih podatkih ali poskusnih modelih, kar otežuje vzročno sklepom v klinični praksi. Besedilo ne navaja točnih podatkov o velikosti vzorcev ali vrstah kliničnih raziskav, prav tako pa so natančni mehanizmi delovanja v človeškem organizmu še vedno v fazi raziskovanja. Za potrditev teh rezultatov in njihovo prenosljivost v klinično prakso bodo potrebne obsežnejše klinične študije pri ljudeh, ki bodo natančneje opredelile vlogo kinolinske kisline kot zanesljivega terapevtskega cilja.",
+    "kljucne_besede": [
+      "kinolinska kislina",
+      "nevrodegeneracija",
+      "vnetje",
+      "kynureninska pot"
+    ],
+    "datum": "2026-12-31",
+    "doi": "10.1016/j.neuroscience.2026.11.012",
+    "objavljeno": true
+  },
+  {
+    "naslov_slo": "Mehanizmi signalne poti PINK1 pri mitofagiji in njen terapevtski potencial pri Parkinsonovi bolezni",
+    "kategorija": "Medicina",
+    "tip_studije": "Pregledni članek (systematic review / critical review), velikost vzorca ni navedena.",
+    "tldr_javnost": "Pregledni članek obravnava vlogo beljakovine PINK1 pri uravnavanju delovanja mitohondrijev in njen pomen pri nastanku Parkinsonove bolezni. Avtorji preučujejo možne terapevtske pristope, ki ciljajo na te celične procese, ter izpostavljajo izzive pri njihovem prenosu v klinično prakso. Rezultati nakazujejo, da bi lahko ciljanje na mitohondrijsko ravnovesje ponudilo nove možnosti zdravljenja.",
+    "podroben_povzetek": "Parkinsonova bolezen je napredujoča nevrodegenerativna motnja, ki je povezana z izgubo dopaminergičnih nevvronskih celic, okvarami mitohondrijev in porušeno celično homeostazo. Kinaza PINK1, ki jo inducira gen PTEN, ima ključno vlogo pri nadzoru kakovosti mitohondrijev z uravnavanjem mitofagije, mitohondrijskinske dinamike in kalcijeve signalizacije za ohranjanje bioenergetske ravni v nevronih. Pričujoči pregledni članek kritično ovrednoti molekularne poti mitohondrijske integritete ter mehanizme, s katerimi mutacije z izgubo funkcije prispevajo k patogenezi Parkinsonove bolezni, pri čemer se družinske oblike zgodnjega nastanka močno povezujejo s patogenimi mutacijami genu PINK1. Avtorji preučujejo različne terapevtske pristope, vključno zgenskim zdravljenjem z adenovirusnimi vektorji, neposredno aktivacijo beljakovine PINK1 z majhnimi molekulami ter posredno modulacijo mitofagije z različnimi spojinami in uravnavanjem določenih tarč, kot je prepisovalni dejavnik EB. Poudarjeno je tudi, da je Parkinsonova bolezen biološko in klinično heterogena, kar zahteva razvoj zdravljenja, usmerjenega z bioznačevalci in prilagojenega genotipu.\n\nKljub obetavnim teoretičnim izhodiščem pa študija izpostavlja pomembne prevladujoče omejitve in previdnost pri interpretaciji. Med glavnimi translacijskimi izzivi so vprašanja prehajanja krvno-možganske pregrade, specifičnosti delovanja na tarče in dolgoročne varnosti uporabe mitohondrijskih modulatorjev. Ker gre za pregledni članek obstoječe literature, so za potrditev učinkovitosti in varnosti teh terapevtskih strategij v klinični praksi nujne nadaljnje obsežne in dobro zasnovane klinične raziskave.",
+    "kljucne_besede": [
+      "Parkinsonova bolezen",
+      "PINK1",
+      "mitofagija",
+      "nevrodegeneracija"
+    ],
+    "datum": "2026-12-31",
+    "doi": "10.1016/j.expneurol.2026.116078",
+    "objavljeno": true
+  },
+  {
     "naslov_slo": "Bibliometrična analiza svetovnih raziskovalnih trendov in regionalnih razlik v natančni medicini",
     "kategorija": "Medicina",
     "tip_studije": "Bibliometrična analiza 30.777 objav",
